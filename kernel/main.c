@@ -15,6 +15,11 @@ main()
     printkinit();
     printk("\n");
     printk("xv6 kernel is booting\n");
+	#ifdef SCHEDULER_MLFQ
+  printk("Planificador activo: MLFQ (Q0=5, Q1=10, Q2=15, BOOST=100)\n");
+#else
+  printk("Planificador activo: RR (Round Robin original)\n");
+#endif
     printk("\n");
     kinit();            // physical page allocator
     kvminit();          // create kernel page table
@@ -29,6 +34,7 @@ main()
     fileinit();         // file table
     virtio_disk_init(); // emulated hard disk
     userinit();         // first user process
+
 
     __atomic_store_n(&started, 1, __ATOMIC_RELEASE);
   } else {

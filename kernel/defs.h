@@ -79,6 +79,9 @@ void            panic(char*) __attribute__((noreturn));
 void            printkinit(void);
 
 // proc.c
+#ifdef SCHEDULER_MLFQ
+void            mlfq_timer_tick(void);
+#endif
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);

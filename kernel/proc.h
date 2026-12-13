@@ -89,6 +89,13 @@ struct proc {
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
 
+#ifdef SCHEDULER_MLFQ
+  int queue_level;           
+  int ticks_used;            
+  int in_queue;              
+  struct proc *next;         
+#endif
+
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
 
