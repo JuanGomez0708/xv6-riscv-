@@ -63,6 +63,7 @@ main(int argc, char *argv[])
            i + 1, pid[i], base * factor[i]);
   }
 
+  int start = uptime();
   if (write(gate[1], "xxx", 3) != 3) {
     fprintf(2, "mlfqtest: error al liberar hijos\n");
     close(gate[1]);
@@ -72,7 +73,13 @@ main(int argc, char *argv[])
   }
 
   close(gate[1]);
-  for (int i = 0; i < 3; i++)
-    wait(0);
+  for (int i = 0; i < 3; i++) {
+    int done = wait(0);
+    int job = 0;
+    for (int j = 0; j < 3; j++)
+      if (pid[j] == done)
+        job = j + 1;
+    printf("termina trabajo=%d pid=%d ticks=%d\n", job, done, uptime() - start);
+  }
   exit(0);
 }

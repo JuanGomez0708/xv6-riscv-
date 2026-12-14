@@ -82,3 +82,104 @@ scheduler(void)
     }
   }
 }
+```
+
+## Trazas del planificador MLFQ y comparación con Round Robin
+
+### Trazas condicionales (`TRACE=1`)
+
+Las trazas están en `kernel/proc.c`, dentro de bloques `#if TRACE_ENABLED`. Con `TRACE=0` el preprocesador las elimina, así que el kernel queda igual que sin ellas. Se registran cuatro eventos:
+
+| Evento | Dónde se imprime | Formato |
+|---|---|---|
+| Despacho | `scheduler()`, justo antes de `swtch` | `[MLFQ] despacho: pid=4 cola=Q0` |
+| Democión | `mlfq_timer_tick()`, cuando `ticks_used` llega al quantum | `[MLFQ] democion: pid=4 Q0 -> Q1 (agoto quantum de 5 ticks)` |
+| Priority boost | `mlfq_timer_tick()`, cada 100 ticks | `[MLFQ] priority boost (tick=487): todos los procesos vuelven a Q0` |
+| Desalojo | `mlfq_timer_tick()`, proceso en Q1/Q2 con Q0 no vacía | `[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0` |
+
+A `user/mlfqtest.c` se le agregó una línea por cada hijo que termina, con los ticks transcurridos desde que se liberan los tres trabajos (`uptime()`). Así se obtiene el orden de finalización y el tiempo de retorno de cada trabajo.
+
+### Entorno de medición
+
+Las pruebas se corrieron en Ubuntu 24.04 (VM de VirtualBox) con `riscv64-linux-gnu-gcc` 13.3 y QEMU 8.2.2. En esa VM, con el reloj normal de QEMU, la interrupción de timer casi no llegaba mientras un proceso estaba en un ciclo de CPU: `mlfqtest 1000` tardaba 43 s reales y xv6 contaba 0 ticks, de modo que ningún planificador desalojaba a nadie. Para tener ticks reales y resultados repetibles se usó el modo `icount` de QEMU, en el que el tiempo virtual avanza según las instrucciones ejecutadas (16 ns por instrucción con `shift=4`):
+
+```bash
+make clean && make qemu CPUS=1 SCHEDULER=RR             QEMU="qemu-system-riscv64 -icount shift=4,sleep=off"
+make clean && make qemu CPUS=1 SCHEDULER=MLFQ TRACE=0   QEMU="qemu-system-riscv64 -icount shift=4,sleep=off"
+make clean && make qemu CPUS=1 SCHEDULER=MLFQ TRACE=1   QEMU="qemu-system-riscv64 -icount shift=4,sleep=off"
+```
+
+Con esta configuración los resultados son deterministas: la corrida de MLFQ con trazas dio los mismos ticks que la corrida sin trazas (118, 234 y 336 para `mlfqtest 50`). Los logs completos están en `logs/rr.log`, `logs/mlfq.log` y `logs/mlfq_trace.log`.
+
+### Transiciones observadas con `TRACE=1`
+
+Fragmento de `mlfqtest 50` (trabajos de 50, 100 y 200 unidades):
+
+```text
+[MLFQ] despacho: pid=4 cola=Q0
+[MLFQ] democion: pid=4 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=5 cola=Q0
+[MLFQ] democion: pid=5 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=6 cola=Q0
+[MLFQ] democion: pid=6 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=4 cola=Q1
+[MLFQ] democion: pid=4 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=5 cola=Q1
+[MLFQ] democion: pid=5 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=6 cola=Q1
+[MLFQ] democion: pid=6 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=4 cola=Q2
+[MLFQ] despacho: pid=5 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=4 cola=Q2
+[MLFQ] priority boost (tick=487): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=4 Q0 -> Q1 (agoto quantum de 5 ticks)
+...
+termina trabajo=1 pid=4 ticks=118
+...
+termina trabajo=2 pid=5 ticks=234
+...
+termina trabajo=3 pid=6 ticks=336
+```
+
+Los tres hijos bajan Q0 → Q1 → Q2 tras consumir 5 y 10 ticks, y en Q2 se turnan con quantum de 15. Los boosts aparecen en los ticks 487, 587, 687, 788, 888 y 988, cada 100 ticks de ejecución. Después de cada boost los procesos vuelven a recorrer Q0 y Q1 antes de caer otra vez en Q2.
+
+Para provocar el desalojo se lanzó `mlfqtest 50 &` y, con los hijos ya en Q1/Q2, se ejecutaron `echo hola` y `ls`. Los procesos nuevos entran a Q0 y el que estaba corriendo en Q1 cede la CPU en el siguiente tick:
+
+```text
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=12 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=12 cola=Q0
+...
+hola
+```
+
+### Resultados de `mlfqtest` (CPUS=1)
+
+Tiempo de retorno de cada trabajo en ticks, medido desde que se liberan los tres hijos. El trabajo 1 es el corto, el 2 tiene el doble de unidades y el 3 el cuádruple.
+
+| Base | Trabajo | Unidades | RR (ticks) | MLFQ (ticks) | Diferencia |
+|---|---|---|---|---|---|
+| 50 | 1 | 50 | 146 | 118 | −19.2 % |
+| 50 | 2 | 100 | 241 | 234 | −2.9 % |
+| 50 | 3 | 200 | 337 | 336 | −0.3 % |
+| 100 | 1 | 100 | 290 | 289 | −0.3 % |
+| 100 | 2 | 200 | 483 | 453 | −6.2 % |
+| 100 | 3 | 400 | 673 | 672 | −0.1 % |
+| 200 | 1 | 200 | 578 | 502 | −13.1 % |
+| 200 | 2 | 400 | 963 | 921 | −4.4 % |
+| 200 | 3 | 800 | 1346 | 1345 | −0.1 % |
+
+En los dos planificadores el orden de finalización fue trabajo 1, trabajo 2, trabajo 3.
+
+### Análisis
+
+El trabajo 3, el más largo, termina prácticamente en el mismo tick con RR y con MLFQ. Era de esperarse: con una sola CPU y tres procesos que solo hacen cálculo, la cantidad total de trabajo es la misma, y el último en terminar lo hace cuando la CPU completó las 350, 700 o 1400 unidades, sin importar cómo se repartieron los turnos.
+
+Donde sí hay diferencia es en los trabajos cortos. Con MLFQ el trabajo 1 terminó hasta un 19 % antes (base 50) y el trabajo 2 entre un 3 % y un 6 % antes. La ganancia sale de dos lados: en Q2 el quantum es de 15 ticks en vez de 1, así que un trabajo que está por terminar tiene más probabilidad de completarse dentro de su turno; y después de cada boost los procesos vuelven a pasar por Q0 y Q1, donde el orden de turnos cambia. Como los tres procesos son igual de intensivos en CPU, MLFQ no tiene forma de distinguirlos: al cabo de 15 ticks todos están en Q2 y el comportamiento se parece a un RR de quantum más largo. Eso explica que con base 100 la mejora del trabajo 1 sea casi nula, porque depende de dónde cae su última unidad de trabajo respecto a los turnos de 15 ticks y a los boosts.
+
+La ventaja clara de MLFQ aparece con los procesos cortos o interactivos que llegan mientras hay trabajos largos corriendo. En la prueba con `echo hola` y `ls`, esos procesos entraron a Q0 y desalojaron de inmediato al hijo que estaba en Q1, así que se ejecutaron antes que cualquier trabajo largo. En RR esos mismos comandos entran al final de la ronda y reciben la CPU un tick de cada cuatro, igual que los procesos de cálculo. Los trabajos largos pagan ese costo con más cambios de contexto, pero el priority boost cada 100 ticks garantiza que ninguno se quede sin CPU.

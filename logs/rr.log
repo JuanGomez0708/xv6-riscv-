@@ -1,0 +1,27 @@
+qemu-system-riscv64 -icount shift=4,sleep=off -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+Planificador activo: RR (Round Robin original)
+
+init: starting sh
+$ mlfqtest 50
+trabajo=1 pid=4 unidades=50
+trabajo=2 pid=5 unidades=100
+trabajo=3 pid=6 unidades=200
+termina trabajo=1 pid=4 ticks=146
+termina trabajo=2 pid=5 ticks=241
+termina trabajo=3 pid=6 ticks=337
+$ mlfqtest 100
+trabajo=1 pid=8 unidades=100
+trabajo=2 pid=9 unidades=200
+trabajo=3 pid=10 unidades=400
+termina trabajo=1 pid=8 ticks=290
+termina trabajo=2 pid=9 ticks=483
+termina trabajo=3 pid=10 ticks=673
+$ mlfqtest 200
+trabajo=1 pid=12 unidades=200
+trabajo=2 pid=13 unidades=400
+trabajo=3 pid=14 unidades=800
+termina trabajo=1 pid=12 ticks=578
+termina trabajo=2 pid=13 ticks=963
+termina trabajo=3 pid=14 ticks=1346

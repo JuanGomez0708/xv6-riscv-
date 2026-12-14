@@ -1,0 +1,251 @@
+qemu-system-riscv64 -icount shift=4,sleep=off -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+Planificador activo: MLFQ (Q0=5, Q1=10, Q2=15, BOOST=100)
+
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=1 cola=Q0
+init: starting sh
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+$ mlfqtest 50
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=3 cola=Q0
+[MLFQ] despacho: pid=3 cola=Q0
+[MLFQ] despacho: pid=3 cola=Q0
+[MLFQ] despacho: pid=3 cola=Q0
+[MLFQ] despacho: pid=3 cola=Q0
+[MLFQ] despacho: pid=3 cola=Q0
+trabajo=1 pid=4 unidades=50
+trabajo=2 pid=5 unidades=100
+trabajo=3 pid=6 unidades=200
+[MLFQ] despacho: pid=4 cola=Q0
+[MLFQ] democion: pid=4 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=5 cola=Q0
+[MLFQ] democion: pid=5 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=6 cola=Q0
+[MLFQ] democion: pid=6 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=4 cola=Q1
+[MLFQ] democion: pid=4 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=5 cola=Q1
+[MLFQ] democion: pid=5 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=6 cola=Q1
+[MLFQ] democion: pid=6 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=4 cola=Q2
+[MLFQ] despacho: pid=5 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=4 cola=Q2
+[MLFQ] priority boost (tick=487): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=4 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=5 cola=Q0
+[MLFQ] democion: pid=5 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=6 cola=Q0
+[MLFQ] democion: pid=6 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=4 cola=Q1
+[MLFQ] despacho: pid=3 cola=Q0
+termina trabajo=1 pid=4 ticks=118
+[MLFQ] despacho: pid=5 cola=Q1
+[MLFQ] democion: pid=5 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=6 cola=Q1
+[MLFQ] democion: pid=6 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=5 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=5 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=5 cola=Q2
+[MLFQ] priority boost (tick=587): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=5 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=6 cola=Q0
+[MLFQ] democion: pid=6 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=5 cola=Q1
+[MLFQ] democion: pid=5 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=6 cola=Q1
+[MLFQ] democion: pid=6 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=5 cola=Q2
+[MLFQ] despacho: pid=3 cola=Q0
+termina trabajo=2 pid=5 ticks=234
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] priority boost (tick=687): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=6 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=6 cola=Q1
+[MLFQ] democion: pid=6 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=6 cola=Q2
+[MLFQ] despacho: pid=3 cola=Q0
+termina trabajo=3 pid=6 ticks=336
+[MLFQ] despacho: pid=2 cola=Q0
+$ mlfqtest 50 &
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=7 cola=Q0
+[MLFQ] despacho: pid=8 cola=Q0
+trabajo=1 pid=9 unidades=50
+trabajo=2 pid=10 unidades=100
+trabajo=3 pid=11 unidades=200
+[MLFQ] despacho: pid=1 cola=Q0
+[MLFQ] despacho: pid=2 cola=Q0
+$ [MLFQ] despacho: pid=9 cola=Q0
+[MLFQ] democion: pid=9 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=10 cola=Q0
+[MLFQ] democion: pid=10 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=11 cola=Q0
+[MLFQ] democion: pid=11 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=9 cola=Q1
+[MLFQ] democion: pid=9 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=10 cola=Q1
+echo hola
+ls
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=2 cola=Q0
+[MLFQ] despacho: pid=12 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=12 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=12 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=12 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=12 cola=Q0
+hola
+[MLFQ] despacho: pid=2 cola=Q0
+$ [MLFQ] despacho: pid=13 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=13 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=13 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=13 cola=Q0
+[MLFQ] despacho: pid=13 cola=Q0
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] desalojo: pid=10 (Q1) cede la CPU, hay un proceso listo en Q0
+[MLFQ] despacho: pid=13 cola=Q0
+.              1 1 1024
+..             1 1 1024
+README         2 2 2489
+cat            2 3 35408
+echo           2 4 34344
+forktest       2 5 17312
+grep           2 6 42768
+init           2 7 34800
+kill           2 8 34272
+ln             2 9 34064
+ls             2 10 41552
+mkdir          2 11 34312
+rm             2 12 34296
+sh             2 13 56136
+stressfs       2 14 35192
+usertests      2 15 202616
+grind          2 16 50536
+wc             2 17 36368
+zombie         2 18 33680
+logstress      2 19 36216
+forphan        2 20 35080
+dorphan        2 21 34520
+sync           2 22 33744
+mlfqtest       2 23 42600
+console        3 24 0
+[MLFQ] despacho: pid=2 cola=Q0
+$ [MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] democion: pid=10 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=11 cola=Q1
+[MLFQ] democion: pid=11 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=9 cola=Q2
+[MLFQ] despacho: pid=10 cola=Q2
+[MLFQ] priority boost (tick=788): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=10 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=9 cola=Q0
+[MLFQ] democion: pid=9 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=11 cola=Q0
+[MLFQ] democion: pid=11 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] democion: pid=10 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=9 cola=Q1
+[MLFQ] democion: pid=9 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=11 cola=Q1
+[MLFQ] democion: pid=11 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=10 cola=Q2
+[MLFQ] despacho: pid=9 cola=Q2
+[MLFQ] despacho: pid=8 cola=Q0
+termina trabajo=1 pid=9 ticks=126
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=10 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] priority boost (tick=888): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=11 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=10 cola=Q0
+[MLFQ] democion: pid=10 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=11 cola=Q1
+[MLFQ] democion: pid=11 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=10 cola=Q1
+[MLFQ] democion: pid=10 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=10 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=10 cola=Q2
+[MLFQ] despacho: pid=8 cola=Q0
+termina trabajo=2 pid=10 ticks=244
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] priority boost (tick=988): todos los procesos vuelven a Q0
+[MLFQ] democion: pid=11 Q0 -> Q1 (agoto quantum de 5 ticks)
+[MLFQ] despacho: pid=11 cola=Q1
+[MLFQ] democion: pid=11 Q1 -> Q2 (agoto quantum de 10 ticks)
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=11 cola=Q2
+[MLFQ] despacho: pid=8 cola=Q0
+termina trabajo=3 pid=11 ticks=340
+[MLFQ] despacho: pid=1 cola=Q0

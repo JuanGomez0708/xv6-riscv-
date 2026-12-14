@@ -9,6 +9,10 @@
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
+#ifndef TRACE_ENABLED
+#define TRACE_ENABLED 0
+#endif
+
 #ifdef SCHEDULER_MLFQ
 #define NQUEUES 3
 static const int mlfq_quantum[NQUEUES] = {5, 10, 15};
@@ -563,6 +567,9 @@ scheduler(void)
         if (p->state == RUNNABLE) {
           p->state = RUNNING;
           c->proc = p;
+#if TRACE_ENABLED
+          printk("[MLFQ] despacho: pid=%d cola=Q%d\n", p->pid, q);
+#endif
           swtch(&c->context, &p->context);
 	  mycpu()->intena = 0;
           c->proc = 0;
@@ -888,6 +895,9 @@ mlfq_timer_tick(void)
   boost_ticks++;
   if (boost_ticks >= 100) {
     boost_ticks = 0;
+#if TRACE_ENABLED
+    printk("[MLFQ] priority boost (tick=%d): todos los procesos vuelven a Q0\n", ticks);
+#endif
     mlfq_priority_boost();
   }
 
@@ -898,6 +908,11 @@ mlfq_timer_tick(void)
 
   if (p->ticks_used >= mlfq_quantum[p->queue_level]) {
     if (p->queue_level < NQUEUES - 1) {
+#if TRACE_ENABLED
+      printk("[MLFQ] democion: pid=%d Q%d -> Q%d (agoto quantum de %d ticks)\n",
+             p->pid, p->queue_level, p->queue_level + 1,
+             mlfq_quantum[p->queue_level]);
+#endif
       p->queue_level++;
     }
     p->ticks_used = 0;
@@ -910,6 +925,10 @@ mlfq_timer_tick(void)
     int has_q0 = (mlfq.head[0] != 0);
     release(&mlfq.lock);
     if (has_q0) {
+#if TRACE_ENABLED
+      printk("[MLFQ] desalojo: pid=%d (Q%d) cede la CPU, hay un proceso listo en Q0\n",
+             p->pid, p->queue_level);
+#endif
       acquire(&p->lock);
       p->state = RUNNABLE;
       acquire(&mlfq.lock);
