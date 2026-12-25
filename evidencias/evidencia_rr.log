@@ -1,0 +1,12 @@
+xv6 kernel is booting
+Planificador activo: RR (Round Robin original)
+
+init: starting sh
+$ mlfqtest 100
+trabajo=1 pid=4 unidades=100
+trabajo=2 pid=5 unidades=200
+trabajo=3 pid=6 unidades=400
+termina trabajo=1 pid=4 ticks=290
+termina trabajo=2 pid=5 ticks=481
+termina trabajo=3 pid=6 ticks=673
+$ QEMU: Terminated
